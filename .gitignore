@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+dist/
+public/app.js
+public/theme.js
+.dev.vars
+docs/screenshots/*.tmp.png

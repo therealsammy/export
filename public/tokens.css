@@ -1,0 +1,110 @@
+/* Copied from the personal site design tokens (packages/design-tokens). Keep in sync by hand. */
+/* Drafting paper (light). Graphite (dark) follows below. */
+:root {
+  color-scheme: light dark;
+  --bp-ground: #F3EFE6;
+  --bp-ground-deep: #E7E1D4;
+  --bp-ink: #1F2328;
+  --bp-ink-rgb: 31 35 40;
+  --bp-deep-rgb: 231 225 212;
+  --bp-soft: #4A505A;
+  --bp-line-faint: rgba(31, 35, 40, 0.14);
+  --bp-accent: #2F55E0;
+  --bp-accent-text: #2648C9;
+  --bp-accent-fill: #2F55E0;
+  --bp-on-accent: #FFFFFF;
+  --bp-note: #1F2328;
+  --bp-highlight: #FFD23F;
+  --bp-part-1: #0B6B5C;
+  --bp-part-2: #5B40C2;
+  --bp-part-3: #2E6B2C;
+  --bp-part-4: #A83A5C;
+  --bp-part-5: #855208;
+  --bp-panel: rgba(243, 239, 230, 0.92);
+  --bp-ok: #156B43;
+  --bp-warn: #7A5400;
+  /* Atmosphere: a soft glow, edges that fall off, and a fine grain. */
+  --bp-glow: rgba(255, 255, 255, 0.55);
+  --bp-vignette: rgba(110, 90, 60, 0.16);
+  --bp-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-notes: 'Architects Daughter', 'Comic Neue', cursive;
+  --font-mono: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
+
+  --fs-xl: clamp(2.75rem, 1.6rem + 4.6vw, 4.5rem);
+  --fs-lg: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --fs-md: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-base: 1.0625rem;
+  --fs-sm: 0.875rem;
+  --fs-note: 1.0625rem;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --measure: 68ch;
+}
+
+/* Graphite (dark): the system choice, unless the visitor picked paper with the
+   header toggle (data-theme on <html>, set before first paint). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bp-ground: #16181D;
+    --bp-ground-deep: #0F1114;
+    --bp-ink: #F2F2EF;
+    --bp-ink-rgb: 242 242 239;
+    --bp-deep-rgb: 15 17 20;
+    --bp-soft: #B8BCC4;
+    --bp-line-faint: rgba(242, 242, 239, 0.12);
+    --bp-accent: #5B7FFF;
+    --bp-accent-text: #7B96FF;
+    --bp-accent-fill: #3360F5;
+    --bp-on-accent: #FFFFFF;
+    --bp-note: #FFD23F;
+    --bp-highlight: transparent;
+    --bp-part-1: #4FC1B0;
+    --bp-part-2: #A48BFF;
+    --bp-part-3: #7CC77A;
+    --bp-part-4: #F28BA8;
+    --bp-part-5: #F2B45A;
+    --bp-panel: rgba(15, 17, 20, 0.88);
+    --bp-ok: #5BE3A1;
+    --bp-warn: #FFC857;
+    --bp-glow: rgba(255, 255, 255, 0.07);
+    --bp-vignette: rgba(0, 0, 0, 0.5);
+    --bp-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bp-ground: #16181D;
+  --bp-ground-deep: #0F1114;
+  --bp-ink: #F2F2EF;
+  --bp-ink-rgb: 242 242 239;
+  --bp-deep-rgb: 15 17 20;
+  --bp-soft: #B8BCC4;
+  --bp-line-faint: rgba(242, 242, 239, 0.12);
+  --bp-accent: #5B7FFF;
+  --bp-accent-text: #7B96FF;
+  --bp-accent-fill: #3360F5;
+  --bp-on-accent: #FFFFFF;
+  --bp-note: #FFD23F;
+  --bp-highlight: transparent;
+  --bp-part-1: #4FC1B0;
+  --bp-part-2: #A48BFF;
+  --bp-part-3: #7CC77A;
+  --bp-part-4: #F28BA8;
+  --bp-part-5: #F2B45A;
+  --bp-panel: rgba(15, 17, 20, 0.88);
+  --bp-ok: #5BE3A1;
+  --bp-warn: #FFC857;
+  --bp-glow: rgba(255, 255, 255, 0.07);
+  --bp-vignette: rgba(0, 0, 0, 0.5);
+  --bp-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='light'] { color-scheme: light; }

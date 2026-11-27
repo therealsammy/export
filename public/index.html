@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lift: export a website's words as Markdown</title>
+  <meta name="description" content="Paste a URL. Lift reads the sitemap, follows the links politely, and hands back clean Markdown for every page. Free, and nothing is stored.">
+  <meta name="theme-color" content="#16181D" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body class="paper">
+  <a class="skip" href="#lift-form">Skip to the form</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/" aria-label="Lift, home">
+        <span class="wordmark-name">Lift</span>
+        <span class="wordmark-mark" aria-hidden="true">Export</span>
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a class="nav-link" href="/bot">The bot</a>
+        <a class="nav-link" href="https://codewithsammy.com">Sam's site</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle hidden>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <figure class="sample" aria-hidden="true">
+        <figcaption class="note sample-note">what comes out</figcaption>
+        <pre class="sample-md"><span class="t-dim">---
+url: "https://example.com/about"
+title: "About us"
+word_count: 688
+images_missing_alt: 1
+---</span>
+
+<span class="t-h"># About us</span>
+
+We started in a garage with one
+very loud roaster.
+
+<span class="t-h">## What we believe</span>
+
+<span class="t-m">-</span> Fresh beans, <span class="t-m">**</span>always<span class="t-m">**</span>
+<span class="t-m">-</span> Short supply chains
+<span class="t-m">-</span> [Say hi](https://example.com/contact)</pre>
+      </figure>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>A content exporter</p>
+      <h1 id="hero-title" class="hero-title">Lift every word<br> off a website.</h1>
+      <p class="lead">Paste a URL. Lift reads the sitemap, follows the links, and hands back clean Markdown for every page. One zip, one big file, or straight to your clipboard.</p>
+      <p class="note hero-note">made for rewrites. copy-paste was never the plan</p>
+
+      <form id="lift-form" class="lift-form" novalidate>
+        <label class="field-label" for="url">Website address</label>
+        <div class="url-row">
+          <input id="url" name="url" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" required>
+          <button class="btn btn-primary" type="submit" data-go>Lift it <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+        <p class="form-error" role="alert" data-form-error hidden></p>
+
+        <fieldset class="options">
+          <legend class="visually-hidden">Options</legend>
+          <label class="opt">
+            <span class="opt-label">Pages</span>
+            <select name="cap">
+              <option value="10">Up to 10</option>
+              <option value="25" selected>Up to 25</option>
+              <option value="50">Up to 50</option>
+              <option value="100">Up to 100</option>
+              <option value="200">Up to 200</option>
+            </select>
+          </label>
+          <label class="opt">
+            <span class="opt-label">Scope</span>
+            <select name="scope">
+              <option value="section" selected>This section only</option>
+              <option value="site">The whole site</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="images" checked><span>Image references</span></label>
+          <label class="check"><input type="checkbox" name="chrome"><span>Keep nav and footer</span></label>
+          <label class="check" data-render-option><input type="checkbox" name="render"><span>Render JavaScript-heavy pages<span class="hint" data-render-hint hidden> (off for now)</span></span></label>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="how wrap" aria-label="How it works" data-how>
+      <ol class="steps">
+        <li><span class="step-n">01</span><h2>Paste a URL</h2><p>A homepage takes the whole site. A deeper link like <code>/blog/</code> keeps to that section.</p></li>
+        <li><span class="step-n">02</span><h2>Lift reads politely</h2><p>robots.txt first, then the sitemap, then links if there is no sitemap. One page a second, tops.</p></li>
+        <li><span class="step-n">03</span><h2>Take the words</h2><p>Headings, paragraphs, lists, tables, meta titles, descriptions and image alts, as tidy Markdown.</p></li>
+      </ol>
+    </section>
+
+    <section class="run wrap" aria-labelledby="run-title" data-run hidden>
+      <div class="run-head">
+        <div>
+          <p class="eyebrow" data-run-host></p>
+          <h2 id="run-title" class="run-title" data-run-title>Warming up</h2>
+          <p class="run-status" role="status" aria-live="polite" data-run-status></p>
+        </div>
+        <div class="run-actions">
+          <button class="btn" type="button" data-stop>Stop</button>
+          <button class="btn btn-primary" type="button" data-zip disabled>Download .zip</button>
+          <button class="btn" type="button" data-one disabled>One .md file</button>
+          <button class="btn" type="button" data-copy-all disabled>Copy all</button>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"><span data-progress></span></div>
+      <dl class="stats">
+        <div><dt>Pages lifted</dt><dd data-stat="pages">0</dd></div>
+        <div><dt>Words</dt><dd data-stat="words">0</dd></div>
+        <div><dt>Skipped</dt><dd data-stat="skipped">0</dd></div>
+        <div><dt>Images without alt</dt><dd data-stat="alts">0</dd></div>
+      </dl>
+      <div class="results">
+        <ul class="page-list" aria-label="Pages" data-list></ul>
+        <article class="preview" aria-label="Page preview" data-preview>
+          <p class="preview-empty"><span class="note">pick a page to peek inside</span></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Lift introduces itself as <a class="link" href="/bot">LiftBot</a>, reads robots.txt before anything else, and waits at least a second between pages. Nothing is stored: your export lives in this tab until you close it.</p>
+      <p class="footer-meta">Built by Sam at <a class="link" href="https://codewithsammy.com">Code with Sammy</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

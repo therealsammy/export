@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not found: Lift</title>
+  <meta name="description" content="That page does not exist.">
+  <meta name="theme-color" content="#16181D" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/theme.js"></script>
+</head>
+<body class="paper">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/" aria-label="Lift, home">
+        <span class="wordmark-name">Lift</span>
+        <span class="wordmark-mark" aria-hidden="true">Export</span>
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a class="nav-link" href="/bot">The bot</a>
+        <a class="nav-link" href="https://codewithsammy.com">Sam's site</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle hidden>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="prose wrap">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Error 404</p>
+      <h1>Nothing to lift here.</h1>
+      <p>This page does not exist. Ironic, for a tool that finds pages.</p>
+      <p><a class="btn btn-primary" href="/">Back to Lift <span class="arrow" aria-hidden="true">→</span></a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Lift introduces itself as <a class="link" href="/bot">LiftBot</a>, reads robots.txt before anything else, and waits at least a second between pages. Nothing is stored: your export lives in this tab until you close it.</p>
+      <p class="footer-meta">Built by Sam at <a class="link" href="https://codewithsammy.com">Code with Sammy</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

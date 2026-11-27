@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LiftBot: how Lift crawls</title>
+  <meta name="description" content="What LiftBot is, how it identifies itself, and how to keep it out of your site.">
+  <meta name="theme-color" content="#16181D" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/theme.js"></script>
+</head>
+<body class="paper">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/" aria-label="Lift, home">
+        <span class="wordmark-name">Lift</span>
+        <span class="wordmark-mark" aria-hidden="true">Export</span>
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a class="nav-link" href="/bot">The bot</a>
+        <a class="nav-link" href="https://codewithsammy.com">Sam's site</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle hidden>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="prose wrap">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>About the bot</p>
+      <h1>Hello, I'm LiftBot.</h1>
+      <p>If you found this page in your server logs, a person used Lift to export the text of your site, probably to rewrite or review it. Here is exactly how I behave.</p>
+      <h2>How I identify myself</h2>
+      <pre><code>Mozilla/5.0 (compatible; LiftBot/1.0; +https://export.codewithsammy.com/bot)</code></pre>
+      <h2>House rules I follow</h2>
+      <ul>
+        <li>I read robots.txt before anything else and obey rules for <code>LiftBot</code>, or for <code>*</code> if there are none for me.</li>
+        <li>I honour <code>Crawl-delay</code> up to 10 seconds, and never go faster than one page a second per person.</li>
+        <li>I only fetch pages on the site the person typed in, up to 200 per run.</li>
+        <li>I read HTML pages and sitemaps. No forms, no logins, no images, no scripts.</li>
+        <li>I store nothing. The export lives in the person's browser tab.</li>
+      </ul>
+      <h2>Keeping me out</h2>
+      <p>Add this to your robots.txt and I will stay away:</p>
+      <pre><code>User-agent: LiftBot
+Disallow: /</code></pre>
+      <p><a class="link" href="/">Back to Lift</a></p>
+      <p class="note" style="--tilt:-1deg; margin-top:28px">polite by design. my mum would be proud</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Lift introduces itself as <a class="link" href="/bot">LiftBot</a>, reads robots.txt before anything else, and waits at least a second between pages. Nothing is stored: your export lives in this tab until you close it.</p>
+      <p class="footer-meta">Built by Sam at <a class="link" href="https://codewithsammy.com">Code with Sammy</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

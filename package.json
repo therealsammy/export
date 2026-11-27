@@ -1,0 +1,29 @@
+{
+  "name": "lift",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm build:client && wrangler dev",
+    "build:client": "esbuild client/app.ts client/theme-entry.ts --bundle --format=esm --target=es2022 --minify --outdir=public --entry-names=[name] && mv public/theme-entry.js public/theme.js",
+    "build": "pnpm build:client && wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p client",
+    "test": "vitest run",
+    "check": "pnpm typecheck && node scripts/denylist.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "deploy": "pnpm build:client && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.0",
+    "@cloudflare/workers-types": "5.20261127.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "4.1.0",
+    "wrangler": "4.169.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}

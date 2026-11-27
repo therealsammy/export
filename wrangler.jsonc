@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lift",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page" },
+  // Custom domain: uncomment once codewithsammy.com is on this Cloudflare account.
+  // "routes": [{ "pattern": "export.codewithsammy.com", "custom_domain": true }],
+  "vars": {
+    "BOT_INFO_URL": "https://export.codewithsammy.com/bot"
+  },
+  // Optional. If Cloudflare refuses these on your plan, delete the block: an in-memory limiter still runs.
+  "ratelimits": [
+    { "name": "RL_CLIENT", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_TARGET", "namespace_id": "4102", "simple": { "limit": 10, "period": 10 } }
+  ],
+  "observability": { "enabled": true }
+}
