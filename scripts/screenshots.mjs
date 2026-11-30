@@ -37,6 +37,11 @@ for (const theme of ['dark', 'light']) {
     await page.click('.page-row >> nth=2')
     await page.waitForTimeout(300)
     await page.screenshot({ path: `${OUT}/${theme}-${label}-3-done.png`, fullPage: true })
+    await page.click('.view-tab >> text=Markdown')
+    await page.click('.format:has(input[value="md-zip"])')
+    await page.click('.page-pick >> nth=1')
+    await page.waitForTimeout(200)
+    await page.screenshot({ path: `${OUT}/${theme}-${label}-3b-markdown.png`, fullPage: true })
     if (label === 'desktop') {
       await page.goto(`${BASE}/bot`)
       await page.screenshot({ path: `${OUT}/${theme}-${label}-4-bot.png`, fullPage: true })

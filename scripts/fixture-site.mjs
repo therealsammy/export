@@ -37,6 +37,28 @@ We roast in small batches every Tuesday, so the beans you get are never more tha
 Questions? [Send us a note](https://${host}/contact) and we will get back to you.
 `
 
+const copyRows = (title, imgs, missing) => {
+  const h1 = title.split(' | ')[0]
+  const s2 = 'What makes it different'
+  const s3 = 'Brewing guide'
+  return [
+    { section: h1, element: 'H1', text: h1 },
+    { section: h1, element: 'Paragraph', text: 'We roast in small batches every Tuesday, so the beans you get are never more than a week old. That is the whole trick, really.' },
+    { section: h1, element: 'Button', text: 'Shop this week\'s roast', link: `https://${host}/shop` },
+    { section: s2, element: 'H2', text: s2 },
+    { section: s2, element: 'List item', text: 'Single origin, always. Every bag names the farm and the altitude.' },
+    { section: s2, element: 'List item', text: 'Roasted light. You taste the fruit, not the fire.' },
+    { section: s2, element: 'List item', text: 'Delivered fast. Lagos by Friday, the rest of the country by Monday.' },
+    ...Array.from({ length: imgs }, (_, i) => ({ section: s2, element: 'Image alt', text: i < imgs - missing ? 'Freshly roasted beans cooling on a tray' : '', link: `https://${host}/img/${i}.jpg` })),
+    { section: s3, element: 'H2', text: s3 },
+    { section: s3, element: 'Table header', text: 'Method' },
+    { section: s3, element: 'Table cell', text: 'Pour over' },
+    { section: s3, element: 'Quote', text: '"Water matters more than people think." Our head roaster, every single day.' },
+    { section: s3, element: 'Paragraph', text: 'Questions? Send us a note and we will get back to you.', link: `https://${host}/contact` },
+    { section: s3, element: 'Button', text: 'Send us a note', link: `https://${host}/contact` },
+  ]
+}
+
 export function fixture(path) {
   return pages.find((p) => p[0] === path)
 }
@@ -59,6 +81,6 @@ export function page(url) {
     status: 'ok', url, finalUrl: url, httpStatus: 200, title, description, canonical: url, lang: 'en', noindex: false,
     wordCount: words, headings: [{ level: 1, text: title }, { level: 2, text: 'What makes it different' }, { level: 2, text: 'Brewing guide' }],
     images: Array.from({ length: imgs }, (_, i) => ({ src: `https://${host}/img/${i}.jpg`, alt: i < imgs - missing ? 'Coffee beans' : '' })),
-    markdown: body(title || 'Untitled'), region: 'main', jsHeavy: false, rendered: false, renderNote: null, links: [], crawlDelay: null,
+    markdown: body(title || 'Untitled'), copy: copyRows(title || 'Untitled', imgs, missing), region: 'main', jsHeavy: false, rendered: false, renderNote: null, links: [], crawlDelay: null,
   }
 }

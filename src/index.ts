@@ -150,6 +150,7 @@ async function handlePage(request: Request, env: Env): Promise<Response> {
     headings: page.headings,
     images: page.images.slice(0, 300),
     markdown: page.markdown,
+    copy: page.copy,
     region: page.region,
     jsHeavy: page.jsHeavy && !rendered,
     rendered,

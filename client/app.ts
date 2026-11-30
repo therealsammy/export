@@ -1,3 +1,4 @@
+import { buildXlsx, csvZip, sheetRows } from './copysheet'
 import { combinedFile, imagesCsv, indexFile, pageFile, uniquePaths, type LiftedPage } from './exporters'
 import type * as Kit from './report-kit'
 import { liftReport, PAGE_COLUMNS, pageRows, type ReportRow } from './report'
@@ -12,7 +13,8 @@ interface Discovery {
 type PageResponse =
   | (LiftedPage & { status: 'ok'; links: string[]; jsHeavy: boolean; renderNote: string | null; noindex: boolean; region: string })
   | { status: 'skipped' | 'failed'; url: string; reason: string }
-type Row = ReportRow & { el: HTMLButtonElement }
+type Row = ReportRow & { el: HTMLButtonElement; pick: HTMLInputElement }
+type Format = 'xlsx' | 'sheet-csv' | 'md-zip' | 'md-one' | 'pdf' | 'csv'
 
 const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!
 const form = $<HTMLFormElement>('#lift-form')
@@ -25,17 +27,18 @@ const list = $<HTMLUListElement>('[data-list]')
 const preview = $<HTMLElement>('[data-preview]')
 const progress = $<HTMLSpanElement>('[data-progress]')
 const stopBtn = $<HTMLButtonElement>('[data-stop]')
-const zipBtn = $<HTMLButtonElement>('[data-zip]')
-const oneBtn = $<HTMLButtonElement>('[data-one]')
+const downloadBtn = $<HTMLButtonElement>('[data-download]')
 const copyBtn = $<HTMLButtonElement>('[data-copy-all]')
-const pdfBtn = $<HTMLButtonElement>('[data-pdf]')
-const csvBtn = $<HTMLButtonElement>('[data-csv]')
+const selectAll = $<HTMLInputElement>('[data-select-all]')
+const FORMAT_KEY = 'lift-format'
+const EXT: Record<Format, string> = { xlsx: '.xlsx', 'sheet-csv': '.csv', 'md-zip': '.zip', 'md-one': '.md', pdf: '.pdf', csv: '.csv' }
 
 let config: Config = { renderAvailable: false, maxPages: 200, minDelayMs: 1000 }
 let rows: Row[] = []
 let host = ''
 let controller: AbortController | null = null
 let selected: string | null = null
+let view: 'sheet' | 'markdown' = 'sheet'
 
 const nf = new Intl.NumberFormat('en')
 const sleep = (ms: number, signal: AbortSignal) =>
@@ -77,6 +80,15 @@ function lifted(): (LiftedPage & { jsHeavy: boolean; renderNote: string | null }
   return rows.flatMap((r) => (r.page ? [r.page] : []))
 }
 
+/** The lifted pages that are ticked in the list: what every download uses. */
+function picked(): (LiftedPage & { jsHeavy: boolean; renderNote: string | null })[] {
+  return rows.flatMap((r) => (r.page && r.pick.checked ? [r.page] : []))
+}
+
+function format(): Format {
+  return (document.querySelector<HTMLInputElement>('input[name="format"]:checked')?.value ?? 'xlsx') as Format
+}
+
 function updateStats(planned: number): void {
   const pages = lifted()
   const done = rows.filter((r) => r.status === 'ok' || r.status === 'skipped' || r.status === 'failed').length
@@ -85,8 +97,33 @@ function updateStats(planned: number): void {
   $('[data-stat="skipped"]').textContent = nf.format(rows.filter((r) => r.status === 'skipped' || r.status === 'failed').length)
   $('[data-stat="alts"]').textContent = nf.format(pages.reduce((n, p) => n + p.images.filter((i) => !i.alt).length, 0))
   progress.style.width = `${planned ? Math.min(100, (done / planned) * 100) : 0}%`
-  const has = pages.length > 0
-  zipBtn.disabled = oneBtn.disabled = copyBtn.disabled = pdfBtn.disabled = csvBtn.disabled = !has
+  updateSelection()
+}
+
+function updateSelection(): void {
+  const ready = rows.filter((r) => r.page)
+  const chosen = picked()
+  const fmt = format()
+  // The report formats cover the whole run, skipped pages included, so they ignore the ticks.
+  const whole = fmt === 'pdf' || fmt === 'csv'
+  downloadBtn.disabled = whole ? ready.length === 0 : chosen.length === 0
+  copyBtn.disabled = chosen.length === 0
+  selectAll.disabled = ready.length === 0
+  selectAll.checked = ready.length > 0 && chosen.length === ready.length
+  selectAll.indeterminate = chosen.length > 0 && chosen.length < ready.length
+  $('[data-selected-count]').textContent = ready.length ? `${nf.format(chosen.length)} of ${nf.format(ready.length)} ticked` : ''
+  $('[data-download-ext]').textContent = EXT[fmt]
+  const count = $('[data-export-count]')
+  if (!ready.length) count.textContent = 'Nothing lifted yet.'
+  else if (whole) count.textContent = `Covers the whole run: ${nf.format(rows.filter((r) => r.status !== 'queued' && r.status !== 'working').length)} pages, skipped ones included.`
+  else if (!chosen.length) count.textContent = 'Tick at least one page in the list below.'
+  else {
+    const n = chosen.length
+    const each = fmt === 'xlsx' ? `${n} tab${n === 1 ? '' : 's'}, one per page` : fmt === 'sheet-csv' ? `${n} CSV${n === 1 ? '' : 's'}, one per page` : fmt === 'md-zip' ? `${n} Markdown file${n === 1 ? '' : 's'}` : `${n} page${n === 1 ? '' : 's'} in one file`
+    count.textContent = fmt === 'xlsx' || fmt === 'sheet-csv'
+      ? `${each}, ${nf.format(chosen.reduce((t, p) => t + sheetRows(p).length, 0))} rows of copy.`
+      : `${each}, ${nf.format(chosen.reduce((t, p) => t + p.wordCount, 0))} words.`
+  }
 }
 
 function pathOf(url: string): string {
@@ -96,6 +133,13 @@ function pathOf(url: string): string {
 
 function addRow(url: string): Row {
   const li = document.createElement('li')
+  li.className = 'page-item'
+  const pick = document.createElement('input')
+  pick.type = 'checkbox'
+  pick.className = 'page-pick'
+  pick.disabled = true
+  pick.setAttribute('aria-label', `Include ${pathOf(url)} in downloads`)
+  pick.addEventListener('change', updateSelection)
   const el = document.createElement('button')
   el.type = 'button'
   el.className = 'page-row'
@@ -107,15 +151,21 @@ function addRow(url: string): Row {
     select(url)
     if (matchMedia('(max-width: 960px)').matches) preview.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
-  li.append(el)
+  li.append(pick, el)
   list.append(li)
-  const row: Row = { url, status: 'queued', el }
+  const row: Row = { url, status: 'queued', el, pick }
   rows.push(row)
   return row
 }
 
 function paintRow(row: Row): void {
   row.el.dataset.status = row.status
+  row.pick.disabled = !row.page
+  // New pages arrive ticked; after that the tick is the person's call.
+  if (row.page && !row.pick.dataset.ready) {
+    row.pick.dataset.ready = 'true'
+    row.pick.checked = true
+  }
   const title = row.el.querySelector('.page-title')!
   const words = row.el.querySelector('.page-words')!
   if (row.status === 'working') title.textContent = 'Lifting…'
@@ -161,9 +211,7 @@ function renderPreview(row: Row): void {
   link.target = '_blank'
   link.rel = 'noopener noreferrer'
   titles.append(link)
-  const copy = text('button', 'btn btn-sm', 'Copy page')
-  copy.addEventListener('click', () => copyText(page.markdown, 'Page copied.'))
-  head.append(titles, copy)
+  head.append(titles)
 
   const meta = document.createElement('dl')
   meta.className = 'meta'
@@ -180,7 +228,70 @@ function renderPreview(row: Row): void {
   preview.append(head, meta)
   if (page.rendered) preview.append(text('p', 'note preview-note', 'rendered in a real browser first'))
   if (page.jsHeavy) preview.append(text('p', 'note preview-note', page.renderNote ?? 'this page builds itself with JavaScript, so some words may be missing'))
-  preview.append(text('pre', 'md', page.markdown))
+
+  const bar = document.createElement('div')
+  bar.className = 'view-bar'
+  const tabs = document.createElement('div')
+  tabs.className = 'view-tabs'
+  tabs.setAttribute('role', 'group')
+  tabs.setAttribute('aria-label', 'Preview as')
+  for (const [key, label] of [['sheet', 'Copy sheet'], ['markdown', 'Markdown']] as const) {
+    const b = text('button', 'view-tab', label) as HTMLButtonElement
+    b.type = 'button'
+    b.setAttribute('aria-pressed', String(view === key))
+    b.addEventListener('click', () => {
+      view = key
+      renderPreview(row)
+    })
+    tabs.append(b)
+  }
+  const copy = text('button', 'btn btn-sm', view === 'sheet' ? 'Copy rows' : 'Copy page') as HTMLButtonElement
+  copy.type = 'button'
+  copy.addEventListener('click', () => (view === 'sheet'
+    ? copyText(sheetTsv(page), 'Rows copied. Paste them into any sheet.')
+    : copyText(page.markdown, 'Page copied.')))
+  bar.append(tabs, copy)
+  preview.append(bar, view === 'sheet' ? sheetPreview(page) : text('pre', 'md', page.markdown))
+}
+
+function sheetTsv(page: LiftedPage): string {
+  const cell = (v: string | number | null) => String(v ?? '').replace(/[\t\n\r]+/g, ' ')
+  return [['Section', 'Element', 'Current copy', 'New copy', 'Chars', 'Max chars'], ...sheetRows(page).map((r) => [r.section, r.element, r.current, '', r.chars, r.max])]
+    .map((cells) => cells.map(cell).join('\t'))
+    .join('\n')
+}
+
+function sheetPreview(page: LiftedPage): HTMLElement {
+  const wrap = document.createElement('div')
+  wrap.className = 'sheet'
+  const table = document.createElement('table')
+  const head = document.createElement('tr')
+  for (const h of ['Section', 'Element', 'Current copy', 'Chars']) head.append(text('th', '', h))
+  const thead = document.createElement('thead')
+  thead.append(head)
+  const tbody = document.createElement('tbody')
+  let last = ''
+  for (const r of sheetRows(page)) {
+    const tr = document.createElement('tr')
+    if (r.section !== last) tr.className = 'sheet-break'
+    tr.append(text('td', 'sheet-section', r.section === last ? '' : r.section))
+    last = r.section
+    const el = document.createElement('td')
+    el.append(text('span', 'sheet-el', r.element))
+    tr.append(el)
+    const copy = text('td', r.current ? 'sheet-copy' : 'sheet-copy is-empty', r.current || 'Empty')
+    if (r.flags) {
+      copy.append(text('span', 'sheet-flag', r.flags))
+    }
+    tr.append(copy)
+    const chars = text('td', 'sheet-num', r.max ? `${r.chars}/${r.max}` : String(r.chars))
+    if (r.max && r.chars > r.max) chars.classList.add('is-over')
+    tr.append(chars)
+    tbody.append(tr)
+  }
+  table.append(thead, tbody)
+  wrap.append(table)
+  return wrap
 }
 
 async function copyText(content: string, done: string): Promise<void> {
@@ -211,44 +322,62 @@ function fileBase(): string {
   return `${host.replace(/^www\./, '').replace(/[^a-z0-9.-]/gi, '-')}-content-${stamp().slice(0, 10)}`
 }
 
-zipBtn.addEventListener('click', () => {
-  const pages = lifted()
+function markdownZip(pages: LiftedPage[]): Uint8Array<ArrayBuffer> {
   const at = stamp()
   const paths = uniquePaths(pages.map((p) => p.url))
   const base = fileBase()
-  const entries = [
+  return buildZip([
     { name: `${base}/_index.md`, content: indexFile(host, pages, paths, at) },
     { name: `${base}/_all-pages.md`, content: combinedFile(host, pages, at) },
     { name: `${base}/_images.csv`, content: imagesCsv(pages) },
     ...pages.map((p) => ({ name: `${base}/pages/${paths.get(p.url)}`, content: pageFile(p, at) })),
-  ]
-  download(`${base}.zip`, buildZip(entries), 'application/zip')
-})
-oneBtn.addEventListener('click', () => download(`${fileBase()}.md`, combinedFile(host, lifted(), stamp()), 'text/markdown;charset=utf-8'))
-copyBtn.addEventListener('click', () => copyText(combinedFile(host, lifted(), stamp()), 'Everything copied. Paste away.'))
-stopBtn.addEventListener('click', () => controller?.abort())
+  ])
+}
 
-// The PDF and CSV come from the shared report kit, loaded on first use (it carries jsPDF).
+// The PDF and CSV reports come from the shared report kit, loaded on first use (it carries jsPDF).
 const KIT = '/report-kit.js'
 let kit: Promise<typeof Kit> | null = null
 const loadKit = () => (kit ??= (import(KIT) as Promise<typeof Kit>).catch((e: unknown) => { kit = null; throw e }))
 
-async function withKit(btn: HTMLButtonElement, busy: string, work: (k: typeof Kit) => Promise<void> | void): Promise<void> {
-  const label = btn.textContent
-  btn.disabled = true
-  btn.textContent = busy
-  try {
-    await work(await loadKit())
-  } catch {
-    toast('The download did not work. Refresh the page and try again.')
-  } finally {
-    btn.disabled = false
-    btn.textContent = label
+async function downloadAs(fmt: Format): Promise<void> {
+  const pages = picked()
+  const base = fileBase()
+  if (fmt === 'xlsx') download(`${base.replace('-content-', '-copy-')}.xlsx`, buildXlsx(host, pages), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+  else if (fmt === 'sheet-csv') download(`${base.replace('-content-', '-copy-')}-csv.zip`, csvZip(base.replace('-content-', '-copy-'), pages), 'application/zip')
+  else if (fmt === 'md-zip') download(`${base}.zip`, markdownZip(pages), 'application/zip')
+  else if (fmt === 'md-one') download(`${base}.md`, combinedFile(host, pages, stamp()), 'text/markdown;charset=utf-8')
+  else {
+    const k = await loadKit()
+    if (fmt === 'pdf') await k.downloadPdf(liftReport(host, rows, new Date()))
+    else k.downloadCsv(`${base}-pages`, k.toCsv(PAGE_COLUMNS, pageRows(rows)))
   }
 }
 
-pdfBtn.addEventListener('click', () => withKit(pdfBtn, 'Making PDF', (k) => k.downloadPdf(liftReport(host, rows, new Date()))))
-csvBtn.addEventListener('click', () => withKit(csvBtn, 'Making CSV', (k) => k.downloadCsv(`${fileBase()}-pages`, k.toCsv(PAGE_COLUMNS, pageRows(rows)))))
+downloadBtn.addEventListener('click', async () => {
+  const label = downloadBtn.innerHTML
+  downloadBtn.disabled = true
+  downloadBtn.textContent = 'Packing it up'
+  try {
+    await downloadAs(format())
+  } catch {
+    toast('The download did not work. Refresh the page and try again.')
+  } finally {
+    downloadBtn.innerHTML = label
+    updateSelection()
+  }
+})
+copyBtn.addEventListener('click', () => copyText(combinedFile(host, picked(), stamp()), 'Everything copied. Paste away.'))
+stopBtn.addEventListener('click', () => controller?.abort())
+selectAll.addEventListener('change', () => {
+  for (const r of rows) if (r.page) r.pick.checked = selectAll.checked
+  updateSelection()
+})
+for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="format"]')) {
+  radio.addEventListener('change', () => {
+    try { localStorage.setItem(FORMAT_KEY, radio.value) } catch { /* private mode */ }
+    updateSelection()
+  })
+}
 
 function options() {
   const data = new FormData(form)
@@ -403,6 +532,12 @@ form.querySelector('select[name="scope"]')!.addEventListener('change', (e) => { 
 
 async function init(): Promise<void> {
   setupThemeToggle($<HTMLButtonElement>('[data-theme-toggle]'))
+  try {
+    const saved = localStorage.getItem(FORMAT_KEY)
+    const radio = saved ? document.querySelector<HTMLInputElement>(`input[name="format"][value="${CSS.escape(saved)}"]`) : null
+    if (radio) radio.checked = true
+  } catch { /* private mode */ }
+  updateSelection()
   urlInput.dispatchEvent(new Event('input'))
   try {
     const res = await fetch('/api/config')
