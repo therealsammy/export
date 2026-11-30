@@ -1,4 +1,6 @@
 import { combinedFile, imagesCsv, indexFile, pageFile, uniquePaths, type LiftedPage } from './exporters'
+import type * as Kit from './report-kit'
+import { liftReport, PAGE_COLUMNS, pageRows, type ReportRow } from './report'
 import { setupThemeToggle } from './theme'
 import { buildZip } from './zip'
 
@@ -10,7 +12,7 @@ interface Discovery {
 type PageResponse =
   | (LiftedPage & { status: 'ok'; links: string[]; jsHeavy: boolean; renderNote: string | null; noindex: boolean; region: string })
   | { status: 'skipped' | 'failed'; url: string; reason: string }
-type Row = { url: string; status: 'queued' | 'working' | 'ok' | 'skipped' | 'failed'; page?: LiftedPage & { jsHeavy: boolean; renderNote: string | null }; reason?: string; el: HTMLButtonElement }
+type Row = ReportRow & { el: HTMLButtonElement }
 
 const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!
 const form = $<HTMLFormElement>('#lift-form')
@@ -26,6 +28,8 @@ const stopBtn = $<HTMLButtonElement>('[data-stop]')
 const zipBtn = $<HTMLButtonElement>('[data-zip]')
 const oneBtn = $<HTMLButtonElement>('[data-one]')
 const copyBtn = $<HTMLButtonElement>('[data-copy-all]')
+const pdfBtn = $<HTMLButtonElement>('[data-pdf]')
+const csvBtn = $<HTMLButtonElement>('[data-csv]')
 
 let config: Config = { renderAvailable: false, maxPages: 200, minDelayMs: 1000 }
 let rows: Row[] = []
@@ -82,7 +86,7 @@ function updateStats(planned: number): void {
   $('[data-stat="alts"]').textContent = nf.format(pages.reduce((n, p) => n + p.images.filter((i) => !i.alt).length, 0))
   progress.style.width = `${planned ? Math.min(100, (done / planned) * 100) : 0}%`
   const has = pages.length > 0
-  zipBtn.disabled = oneBtn.disabled = copyBtn.disabled = !has
+  zipBtn.disabled = oneBtn.disabled = copyBtn.disabled = pdfBtn.disabled = csvBtn.disabled = !has
 }
 
 function pathOf(url: string): string {
@@ -223,6 +227,28 @@ zipBtn.addEventListener('click', () => {
 oneBtn.addEventListener('click', () => download(`${fileBase()}.md`, combinedFile(host, lifted(), stamp()), 'text/markdown;charset=utf-8'))
 copyBtn.addEventListener('click', () => copyText(combinedFile(host, lifted(), stamp()), 'Everything copied. Paste away.'))
 stopBtn.addEventListener('click', () => controller?.abort())
+
+// The PDF and CSV come from the shared report kit, loaded on first use (it carries jsPDF).
+const KIT = '/report-kit.js'
+let kit: Promise<typeof Kit> | null = null
+const loadKit = () => (kit ??= (import(KIT) as Promise<typeof Kit>).catch((e: unknown) => { kit = null; throw e }))
+
+async function withKit(btn: HTMLButtonElement, busy: string, work: (k: typeof Kit) => Promise<void> | void): Promise<void> {
+  const label = btn.textContent
+  btn.disabled = true
+  btn.textContent = busy
+  try {
+    await work(await loadKit())
+  } catch {
+    toast('The download did not work. Refresh the page and try again.')
+  } finally {
+    btn.disabled = false
+    btn.textContent = label
+  }
+}
+
+pdfBtn.addEventListener('click', () => withKit(pdfBtn, 'Making PDF', (k) => k.downloadPdf(liftReport(host, rows, new Date()))))
+csvBtn.addEventListener('click', () => withKit(csvBtn, 'Making CSV', (k) => k.downloadCsv(`${fileBase()}-pages`, k.toCsv(PAGE_COLUMNS, pageRows(rows)))))
 
 function options() {
   const data = new FormData(form)
