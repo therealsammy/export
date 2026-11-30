@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import worker, { type Env } from '../src/index'
+import { app as worker, type Env } from '../src/index'
 import { clearDnsCache } from '../src/ssrf'
 import { resetLocalLimits } from '../src/ratelimit'
 

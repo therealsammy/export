@@ -4,10 +4,12 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
-  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": true },
   // Custom domain: uncomment once codewithsammy.com is on this Cloudflare account.
   // "routes": [{ "pattern": "export.codewithsammy.com", "custom_domain": true }],
   "vars": {
+    "SSO_LOGIN_URL": "https://lattice.codewithsammy.com/sso/start",
+    "SSO_PUBLIC_KEY": "",
     "BOT_INFO_URL": "https://export.codewithsammy.com/bot"
   },
   // Optional. If Cloudflare refuses these on your plan, delete the block: an in-memory limiter still runs.

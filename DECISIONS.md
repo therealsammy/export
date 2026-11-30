@@ -19,3 +19,5 @@ Judgement calls made during the first build (2026-11-27). Each line: what, why, 
 - **Tests run inside workerd** via `@cloudflare/vitest-plugin` (the renamed `vitest-pool-workers`), so HTMLRewriter behaves exactly as in production.
 - **Live crawling not verified from the build machine:** the cloud sandbox blocks outbound requests to arbitrary sites. Extraction is covered by fixture tests; first real run should happen after deploy.
 - **Screenshots use generated fixture data** (`scripts/fixture-site.mjs`, a made-up coffee roaster) through Playwright route mocks.
+- **Sign-in through Lattice:** every request needs a Lattice sign-in (`withSso` from `src/sso.ts`), except `/bot`, `/robots.txt`, `/favicon.svg` and `/fonts/`. Assets run through the Worker first so the HTML is gated too, and rate limits key on the signed-in person. Sam asked for one login across all tools; Lattice's DECISIONS.md (D-36 to D-42) has the reasoning. To undo it, export `app` as the default again and set `run_worker_first` back.
+
