@@ -1,6 +1,6 @@
 # Lift
 
-Paste a URL, get every page's words back as clean Markdown. Lift reads robots.txt, then the sitemap (or follows links when there is no sitemap), pulls the main content out of each page, and hands it over as a zip, one combined Markdown file, or your clipboard.
+Paste a URL, get every page's words back as a copy sheet for rewrites or as clean Markdown. Lift reads robots.txt, then the sitemap (or follows links when there is no sitemap), pulls the main content out of each page, and lets you tick the pages and pick the format.
 
 Built for content rewrites and audits. Runs on Cloudflare Workers' free plan. Intended home: `export.codewithsammy.com`.
 
@@ -12,7 +12,14 @@ Built for content rewrites and audits. Runs on Cloudflare Workers' free plan. In
 - **Content:** headings, paragraphs, lists (nested and numbered), tables, quotes, code, links, bold and italics, and image references with their alt text.
 - **Trimmed:** scripts, styles, hidden elements, cookie banners, and (unless you ask to keep them) nav, footer and sidebars.
 
-The zip holds `pages/*.md` (one file per page, folders mirror the URL paths), `_index.md` (a table of every page), `_all-pages.md` (everything in one file) and `_images.csv` (every image with its alt text).
+Downloads (pick one under "Take it with you"; they cover the ticked pages):
+
+- **Copy sheet, .xlsx:** an Overview tab plus one tab per page. Columns: #, Section, Element (Meta title, Meta description, H1 to H6, Paragraph, List item, Button, Link, Image alt, Quote, Caption, Table cell, Form label, Placeholder, Text), Current copy, New copy (yellow, blank), Current chars, Current words, Max chars, New chars and Fit (live formulas), Status (dropdown), Notes, Link or source, Lift notes (missing alts, over-length, duplicate H1s, repeats).
+- **Copy sheet, .csv:** the same columns as one CSV per page plus `_all-pages.csv`, zipped. No formulas; cells that start with `=`, `+`, `-` or `@` are prefixed with `'` so they cannot run as formulas.
+- **Markdown .zip / one file:** as before, for blogs.
+- **Site report .pdf / Page inventory .csv:** the whole run, from the shared report kit.
+
+The Markdown zip holds `pages/*.md` (one file per page, folders mirror the URL paths), `_index.md` (a table of every page), `_all-pages.md` (everything in one file) and `_images.csv` (every image with its alt text).
 
 ## How it works
 

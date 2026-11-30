@@ -1,4 +1,5 @@
 /** Shapes lifted pages into files: one Markdown file per page, an index, and one combined file. */
+import type { CopyRow } from './copysheet'
 
 export interface LiftedPage {
   url: string
@@ -10,6 +11,7 @@ export interface LiftedPage {
   headings: { level: number; text: string }[]
   images: { src: string; alt: string }[]
   markdown: string
+  copy: CopyRow[]
   rendered: boolean
 }
 

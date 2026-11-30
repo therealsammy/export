@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lift: export a website's words as Markdown</title>
-  <meta name="description" content="Paste a URL. Lift reads the sitemap, follows the links politely, and hands back clean Markdown for every page. Free, and nothing is stored.">
+  <meta name="description" content="Paste a URL. Lift reads the sitemap, follows the links politely, and hands back every page as a copy sheet or clean Markdown. Free, and nothing is stored.">
   <meta name="theme-color" content="#16181D" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -60,7 +60,7 @@ very loud roaster.
       </figure>
       <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>A content exporter</p>
       <h1 id="hero-title" class="hero-title">Lift every word<br> off a website.</h1>
-      <p class="lead">Paste a URL. Lift reads the sitemap, follows the links, and hands back clean Markdown for every page. One zip, one big file, or straight to your clipboard.</p>
+      <p class="lead">Paste a URL. Lift reads the sitemap, follows the links, and hands back every page as a copy sheet ready for a rewrite, or as clean Markdown. Pick the pages, pick the format.</p>
       <p class="note hero-note">made for rewrites. copy-paste was never the plan</p>
 
       <form id="lift-form" class="lift-form" novalidate>
@@ -101,7 +101,7 @@ very loud roaster.
       <ol class="steps">
         <li><span class="step-n">01</span><h2>Paste a URL</h2><p>A homepage takes the whole site. A deeper link like <code>/blog/</code> keeps to that section.</p></li>
         <li><span class="step-n">02</span><h2>Lift reads politely</h2><p>robots.txt first, then the sitemap, then links if there is no sitemap. One page a second, tops.</p></li>
-        <li><span class="step-n">03</span><h2>Take the words</h2><p>Headings, paragraphs, lists, tables, meta titles, descriptions and image alts, as tidy Markdown.</p></li>
+        <li><span class="step-n">03</span><h2>Take the words</h2><p>A sheet per page with every heading, paragraph, button and alt ready for new copy, or tidy Markdown for blogs.</p></li>
       </ol>
     </section>
 
@@ -114,11 +114,6 @@ very loud roaster.
         </div>
         <div class="run-actions">
           <button class="btn" type="button" data-stop>Stop</button>
-          <button class="btn btn-primary" type="button" data-zip disabled>Download .zip</button>
-          <button class="btn" type="button" data-one disabled>One .md file</button>
-          <button class="btn" type="button" data-copy-all disabled>Copy all</button>
-          <button class="btn" type="button" data-pdf disabled>Report PDF</button>
-          <button class="btn" type="button" data-csv disabled>Report CSV</button>
         </div>
       </div>
       <div class="progress" aria-hidden="true"><span data-progress></span></div>
@@ -128,8 +123,63 @@ very loud roaster.
         <div><dt>Skipped</dt><dd data-stat="skipped">0</dd></div>
         <div><dt>Images without alt</dt><dd data-stat="alts">0</dd></div>
       </dl>
+      <section class="export" aria-labelledby="export-title">
+        <div class="export-head">
+          <h3 id="export-title" class="export-title">Take it with you</h3>
+          <p class="export-count" data-export-count>Nothing lifted yet.</p>
+        </div>
+        <fieldset class="formats">
+          <legend class="visually-hidden">Download format</legend>
+          <label class="format">
+            <input type="radio" name="format" value="xlsx" checked>
+            <span class="format-kind">For rewrites</span>
+            <span class="format-name">Copy sheet <span class="format-ext">.xlsx</span></span>
+            <span class="format-desc">One tab per page. Section, element, current copy, a column for the new copy, lengths, status and notes.</span>
+          </label>
+          <label class="format">
+            <input type="radio" name="format" value="sheet-csv">
+            <span class="format-kind">For rewrites</span>
+            <span class="format-name">Copy sheet <span class="format-ext">.csv</span></span>
+            <span class="format-desc">The same columns as one CSV per page, zipped. Drops straight into Google Sheets.</span>
+          </label>
+          <label class="format">
+            <input type="radio" name="format" value="md-zip">
+            <span class="format-kind">For blogs</span>
+            <span class="format-name">Markdown <span class="format-ext">.zip</span></span>
+            <span class="format-desc">One .md file per page with its meta up top, plus an index and an image list.</span>
+          </label>
+          <label class="format">
+            <input type="radio" name="format" value="md-one">
+            <span class="format-kind">For blogs</span>
+            <span class="format-name">Markdown <span class="format-ext">one file</span></span>
+            <span class="format-desc">Every page in one long document with a contents list. Easy to paste anywhere.</span>
+          </label>
+          <label class="format">
+            <input type="radio" name="format" value="pdf">
+            <span class="format-kind">Report</span>
+            <span class="format-name">Site report <span class="format-ext">.pdf</span></span>
+            <span class="format-desc">Page by page notes on thin content, titles, headings and missing alt text.</span>
+          </label>
+          <label class="format">
+            <input type="radio" name="format" value="csv">
+            <span class="format-kind">Report</span>
+            <span class="format-name">Page inventory <span class="format-ext">.csv</span></span>
+            <span class="format-desc">One row per page: titles, descriptions, word counts, headings and images.</span>
+          </label>
+        </fieldset>
+        <div class="export-actions">
+          <button class="btn btn-primary" type="button" data-download disabled>Download <span data-download-ext>.xlsx</span></button>
+          <button class="btn" type="button" data-copy-all disabled>Copy all Markdown</button>
+        </div>
+      </section>
       <div class="results">
-        <ul class="page-list" aria-label="Pages" data-list></ul>
+        <div class="pages">
+          <div class="pages-head">
+            <label class="check"><input type="checkbox" data-select-all checked disabled><span>All pages</span></label>
+            <span class="pages-count" data-selected-count></span>
+          </div>
+          <ul class="page-list" aria-label="Pages" data-list></ul>
+        </div>
         <article class="preview" aria-label="Page preview" data-preview>
           <p class="preview-empty"><span class="note">pick a page to peek inside</span></p>
         </article>

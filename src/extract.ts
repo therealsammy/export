@@ -1,5 +1,6 @@
 /** Pulls the main content of an HTML page out as Markdown, using HTMLRewriter. */
 import { decodeEntities } from './entities'
+import { CopyCollector, type CopyRow } from './copy'
 import { MarkdownBuilder, type ImageRef } from './markdown'
 
 export interface PageContent {
@@ -9,6 +10,8 @@ export interface PageContent {
   lang: string | null
   noindex: boolean
   markdown: string
+  /** The same content as rows for a copy-editing sheet. */
+  copy: CopyRow[]
   wordCount: number
   headings: { level: number; text: string }[]
   images: ImageRef[]
@@ -60,6 +63,7 @@ function headingsOf(markdown: string): { level: number; text: string }[] {
 
 async function run(html: string, base: URL, region: Region, opts: ExtractOptions): Promise<PageContent> {
   const builder = new MarkdownBuilder(base, opts.images ?? true)
+  const copy = new CopyCollector(base)
   const links = new Set<string>()
   let title = ''
   let ogTitle = ''
@@ -138,7 +142,15 @@ async function run(html: string, base: URL, region: Region, opts: ExtractOptions
           return
         }
         builder.open(tag, get)
-        if (!VOID.has(tag)) try { el.onEndTag(() => builder.close(tag)) } catch { /* no end tag */ }
+        copy.start(tag, get)
+        if (!VOID.has(tag)) {
+          try {
+            el.onEndTag(() => {
+              builder.close(tag)
+              copy.end(tag)
+            })
+          } catch { /* no end tag */ }
+        }
       },
     })
     .onDocument({
@@ -148,7 +160,10 @@ async function run(html: string, base: URL, region: Region, opts: ExtractOptions
         const text = decodeEntities(pending)
         pending = ''
         if (inTitle) title += text
-        else if (capture > 0 && skip === 0) builder.text(text)
+        else if (capture > 0 && skip === 0) {
+          builder.text(text)
+          copy.text(text)
+        }
       },
     })
 
@@ -162,6 +177,7 @@ async function run(html: string, base: URL, region: Region, opts: ExtractOptions
     lang,
     noindex,
     markdown,
+    copy: copy.finish(),
     wordCount,
     headings: headingsOf(markdown),
     images: builder.images,
