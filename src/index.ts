@@ -7,8 +7,9 @@ import { renderAvailable, renderHtml, RenderProblem, type RenderEnv } from './re
 import { isAllowed } from './robots'
 import { BlockedUrlError, parsePublicUrl, assertPublicUrl } from './ssrf'
 import { inScope, looksLikePage, normalizePageUrl, sameSite } from './urls'
+import { ssoUser, withSso, type SsoEnv } from './sso'
 
-export interface Env extends RenderEnv {
+export interface Env extends RenderEnv, SsoEnv {
   ASSETS: Fetcher
   BOT_INFO_URL: string
   RL_CLIENT?: RateLimiter
@@ -56,7 +57,7 @@ function str(body: Record<string, unknown>, key: string): string {
 }
 
 async function guardClient(env: Env, request: Request, cost: string): Promise<void> {
-  const ip = request.headers.get('cf-connecting-ip') ?? 'local'
+  const ip = ssoUser(request) ?? request.headers.get('cf-connecting-ip') ?? 'local'
   if (!(await allow(env.RL_CLIENT, `client:${ip}`, 120, 60_000))) {
     throw new HttpError(429, `Easy there. Too many ${cost} requests from you this minute.`, 'rate-client', 20)
   }
@@ -172,7 +173,7 @@ function toError(e: unknown): Response {
   return json({ error: 'Something broke on our side. Try again in a moment.', code: 'internal' }, 500)
 }
 
-export default {
+export const app = {
   async fetch(request, env): Promise<Response> {
     const { pathname } = new URL(request.url)
     try {
@@ -186,3 +187,6 @@ export default {
     return env.ASSETS.fetch(request)
   },
 } satisfies ExportedHandler<Env>
+
+/** Every request needs a Lattice sign-in, except the paths listed here (see src/sso.ts). */
+export default withSso({ tool: 'lift', publicPaths: ['/bot', '/robots.txt', '/favicon.svg', '/fonts/'] }, app)

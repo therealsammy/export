@@ -40,6 +40,16 @@ The browser drives the crawl one page per request. That keeps every Worker invoc
 
 Lift reads plain HTML first. If a page looks like an empty JavaScript shell, the result says so. Optionally, it can re-render those pages with Cloudflare Browser Run (`/browser-run/content`). That is off unless two secrets are set, because the free allowance is small (10 browser minutes a day, one request every 10 s).
 
+## Sign-in
+
+Lift is only open to people Sam adds in Lattice. Signing in to Lattice or any codewithsammy.com tool signs you in here too, and "Sign out" in the header signs you out of all of them.
+
+- **How:** `src/sso.ts` wraps the Worker (`withSso` in `src/index.ts`, tool id `lift`). With no valid `cws_session` cookie, pages redirect to Lattice's `/sso/start` and API calls get a 401. People without Lift ticked in Lattice see a "not for this tool" page.
+- **Config:** `SSO_LOGIN_URL` and `SSO_PUBLIC_KEY` in `wrangler.jsonc`. The public key is not a secret; Lattice's `npm run sso:sync -- --key .sso/public.jwk.json <this repo>` fills it in. Until it is set, the deployed Worker answers 503.
+- **Local dev:** on localhost with no key, it runs as `dev@localhost`.
+- **Rate limits:** counted per signed-in person (or service), not per IP.
+- **Do not edit `src/sso.ts` here:** it is a copy of `sso-client/sso.ts` in therealsammy/lattice. Change it there and sync.
+
 ## Commands
 
 ```sh
